@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<!--[if lt IE 9 ]><html class="no-js oldie" lang="en"> <![endif]-->
+<!--[if IE 9 ]><html class="no-js oldie ie9" lang="en"> <![endif]-->
+<!--[if (gte IE 9)|!(IE)]><!-->
+<html class="no-js" lang="en">
+<!--<![endif]-->
+
+<head>
+
+    <!--- basic page needs
+    ================================================== -->
+    <meta charset="utf-8">
+    <title>Spring AOP Demo for Beginners - Hola</title>
+    <meta name="description" content="Step-by-step tutorial that introduces Spring AOP with a simple demo project for beginners.">
+    <meta name="author" content="">
+
+    <!-- mobile specific metas
+    ================================================== -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- CSS
+    ================================================== -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/vendor.css">
+    <link rel="stylesheet" href="css/main.css">
+
+    <!-- script
+    ================================================== -->
+    <script src="js/modernizr.js"></script>
+    <script src="js/pace.min.js"></script>
+
+    <!-- favicons
+    ================================================== -->
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+</head>
+
+
+<body id="top">
+
+    <!-- header
+    ================================================== -->
+    <header class="s-header">
+
+        <div class="header-logo">
+            <a class="site-logo" href="index.html"><img src="images/logo.png" alt="Homepage"></a>
+        </div>
+
+        <nav class="header-nav-wrap">
+            <ul class="header-nav">
+                <li><a href="index.html#home" title="home">Home</a></li>
+                <li><a href="index.html#about" title="about">About</a></li>
+                <li><a href="index.html#works" title="works">Works</a></li>
+                <li class="current"><a href="blog.html" title="blog">Blog</a></li>
+                <li><a href="index.html#contact" title="contact">Contact</a></li>
+            </ul>
+        </nav>
+
+        <a class="header-menu-toggle" href="#0"><span>Menu</span></a>
+
+    </header> <!-- end s-header -->
+
+
+    <article class="blog-single">
+
+        <!-- page header/blog hero
+        ================================================== -->
+        <div class="page-header page-header--single page-hero" style="background-image:url(images/blog/blog-bg-02.jpg)">
+
+            <div class="row page-header__content narrow">
+                <article class="col-full">
+                    <div class="page-header__info">
+                        <div class="page-header__cat">
+                            <a href="#0">Spring</a><a href="#0">Java</a>
+                        </div>
+                    </div>
+                    <h1 class="page-header__title">
+                        <a href="#0" title="">
+                            Spring AOP Demo for Beginners
+                        </a>
+                    </h1>
+                    <ul class="page-header__meta">
+                        <li class="date">April 20, 2024</li>
+                        <li class="author">
+                            By
+                            <span>Team Learn From The Leaders</span>
+                        </li>
+                    </ul>
+
+                </article>
+            </div>
+
+        </div> <!-- end page-header -->
+
+        <div class="row blog-content">
+            <div class="col-full blog-content__main">
+
+                <p class="lead">Aspect-Oriented Programming (AOP) helps you extract reusable behaviors like logging, metrics, and security from your core business logic. In this hands-on tutorial you will build a mini Spring Boot application that demonstrates how to use Spring AOP to track method execution time.</p>
+
+                <h2>What You Will Build</h2>
+                <p>You will create a RESTful service that exposes a single endpoint, then weave an aspect around it to record how long the request takes. The example uses Spring Boot 3, Maven, and the <code>spring-boot-starter-aop</code> dependency.</p>
+
+                <h2>Project Setup</h2>
+                <ol>
+                    <li><strong>Generate a new project</strong> from <a href="https://start.spring.io/">start.spring.io</a> using Java 17, Maven, and Spring Boot 3.2+. Include the Web dependency.</li>
+                    <li><strong>Add Spring AOP</strong> by editing your <code>pom.xml</code> file and including the dependency shown below.</li>
+                </ol>
+
+<pre><code class="language-xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-aop&lt;/artifactId&gt;
+&lt;/dependency&gt;
+</code></pre>
+
+                <h2>Create a Simple REST Controller</h2>
+                <p>Create a controller that simulates some work. For beginners, the easiest way is to pause the thread for a moment before returning a response.</p>
+
+<pre><code class="language-java">@RestController
+public class GreetingController {
+
+    @GetMapping("/greet")
+    public String greet() throws InterruptedException {
+        Thread.sleep(250); // pretend we are doing real work
+        return "Hello from Spring AOP!";
+    }
+}
+</code></pre>
+
+                <h2>Write the Timing Aspect</h2>
+                <p>The aspect wraps every method in the controller package. It records the start and end time and logs the duration, making it easy to spot slow operations without touching the controller code.</p>
+
+<pre><code class="language-java">@Aspect
+@Component
+public class TimingAspect {
+
+    private static final Logger log = LoggerFactory.getLogger(TimingAspect.class);
+
+    @Around("within(com.example.demo..*)")
+    public Object logExecutionTime(ProceedingJoinPoint joinPoint) throws Throwable {
+        long start = System.currentTimeMillis();
+        try {
+            return joinPoint.proceed();
+        } finally {
+            long duration = System.currentTimeMillis() - start;
+            log.info("{} executed in {} ms", joinPoint.getSignature(), duration);
+        }
+    }
+}
+</code></pre>
+
+                <h2>Run and Observe</h2>
+                <ol>
+                    <li>Start the application with <code>./mvnw spring-boot:run</code>.</li>
+                    <li>Call <code>http://localhost:8080/greet</code> in your browser or via <code>curl</code>.</li>
+                    <li>Watch the console logs for lines similar to <code>GreetingController.greet executed in 253 ms</code>.</li>
+                </ol>
+
+                <h2>Next Steps</h2>
+                <ul>
+                    <li>Adjust the pointcut expression to target specific methods or annotations.</li>
+                    <li>Capture additional metrics, such as the input parameters or exception details.</li>
+                    <li>Create a custom annotation (for example, <code>@TrackTime</code>) and update the aspect to respond to it only when needed.</li>
+                </ul>
+
+                <p class="blog-content__tags">
+                    <span>Post Tags</span>
+
+                    <span class="blog-content__tag-list">
+                        <a href="#0">Spring</a>
+                        <a href="#0">AOP</a>
+                        <a href="#0">Java</a>
+                        <a href="#0">Tutorial</a>
+                    </span>
+
+                </p>
+
+                <div class="blog-content__pagenav">
+                    <div class="blog-content__nav">
+                        <div class="blog-content__prev">
+                            <a href="blog.html" rel="prev">
+                                <span>Back to Overview</span>
+                                Explore More Tutorials
+                            </a>
+                        </div>
+                        <div class="blog-content__next">
+                            <a href="blog.html" rel="next">
+                                <span>Next Post</span>
+                                Coming Soon
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="blog-content__all">
+                        <a href="blog.html" class="btn btn--primary">
+                            View All Posts
+                        </a>
+                    </div>
+                </div>
+
+            </div><!-- end blog-content__main -->
+        </div> <!-- end blog-content -->
+
+    </article>
+
+
+    <!-- comments
+    ================================================== -->
+    <div class="comments-wrap">
+
+        <div id="comments" class="row">
+            <div class="col-full">
+
+               <h3>Discussion</h3>
+
+                <!-- respond -->
+                <div class="respond">
+
+                    <h3 class="h2">Share your experience</h3>
+
+                    <form name="contactForm" id="contactForm" method="post" action="">
+                        <fieldset>
+
+                            <div class="form-field">
+                                <input name="cName" type="text" id="cName" class="full-width" placeholder="Name" value="">
+                            </div>
+
+                            <div class="form-field">
+                                <input name="cEmail" type="text" id="cEmail" class="full-width" placeholder="Email" value="">
+                            </div>
+
+                            <div class="form-field">
+                                <input name="cWebsite" type="text" id="cWebsite" class="full-width" placeholder="Website" value="">
+                            </div>
+
+                            <div class="message form-field">
+                                <textarea name="cMessage" id="cMessage" class="full-width" placeholder="Tell us how you used Spring AOP"></textarea>
+                            </div>
+
+                            <button type="submit" class="submit btn btn--primary btn--large full-width">Submit</button>
+
+                        </fieldset>
+                    </form> <!-- end form -->
+
+                </div> <!-- end respond -->
+
+            </div> <!-- end col-full -->
+        </div> <!-- end row comments -->
+
+    </div> <!-- end comments-wrap -->
+
+
+    <!-- footer
+    ================================================== -->
+    <footer>
+
+        <div class="row footer-main">
+            <div class="col-six tab-full left footer-desc">
+                <div class="footer-logo"></div>
+                We love creating practical tutorials that help developers learn faster. Let us know what you would like to see next!
+            </div>
+
+            <div class="col-six tab-full right footer-subscribe">
+                <h4>Get Notified</h4>
+                <p>Subscribe to receive fresh Spring content straight to your inbox.</p>
+
+                <div class="subscribe-form">
+
+                    <form id="mc-form" class="group" novalidate="true">
+
+                        <input type="email" value="" name="EMAIL" class="email" id="mc-email" placeholder="Email Address" required="">
+
+                        <input type="submit" name="subscribe" value="Subscribe">
+
+                        <label for="mc-email" class="subscribe-message"></label>
+
+                    </form>
+
+                </div>
+            </div>
+        </div> <!-- end footer-main -->
+
+        <div class="row footer-bottom">
+
+            <div class="col-twelve">
+                <div class="copyright">
+                    <span>© Learn From The Leaders</span>
+                    <span>Design by <a href="https://www.styleshout.com/">StyleShout</a></span>
+                </div>
+
+                <div class="go-top">
+                    <a class="smoothscroll" title="Back to Top" href="#top"><i class="icon-arrow-up" aria-hidden="true"></i></a>
+                </div>
+            </div>
+
+        </div> <!-- end footer-bottom -->
+
+    </footer> <!-- end footer -->
+
+
+    <!-- preloader
+    ================================================== -->
+    <div id="preloader">
+        <div id="loader"></div>
+    </div>
+
+
+    <!-- Java Script
+    ================================================== -->
+    <script src="js/jquery-3.2.1.min.js"></script>
+    <script src="js/plugins.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+
+</html>
